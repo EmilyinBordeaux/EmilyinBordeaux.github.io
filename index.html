@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les carnets du Cosmos</title>
+<style>
+  :root{
+    --nuit:#0d1240;
+    --nuit-fonce:#07094d;
+    --orange:#e8873a;
+    --fond-carte:#eef1f8;
+    --texte:#111;
+    --lien:#b8500a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--texte);background:#fff;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--nuit)}
+
+  /* ---------- Barre de navigation ---------- */
+  nav{position:sticky;top:0;z-index:10;background:var(--nuit);display:flex;justify-content:space-between;align-items:center;padding:8px 24px}
+  nav .logo{color:#fff;font-family:Georgia,serif;font-size:1rem;text-decoration:none}
+  nav ul{list-style:none;display:flex;gap:18px;margin:0;padding:0;flex-wrap:wrap}
+  nav a.lien{color:#c9d3f5;font-family:Georgia,serif;font-size:.9rem;text-decoration:none}
+  nav a.lien:hover,nav a.lien.actif{color:#fff;font-weight:bold}
+
+  /* ---------- Bandeau titre ---------- */
+  header.hero{background:var(--nuit);color:#fff;text-align:center;padding:60px 20px 70px}
+  header.hero h1{color:#fff;font-weight:normal;font-size:3rem;margin:0}
+  header.hero p{margin:12px 0 0;font-size:1.1rem}
+
+  main{max-width:880px;margin:0 auto;padding:30px 20px 60px}
+  .page{display:none}
+  .page.visible{display:block}
+
+  /* ---------- Cartes ---------- */
+  .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+  .carte{background:var(--fond-carte);border-left:5px solid var(--orange);padding:16px}
+  .carte h3{margin:0 0 6px;font-size:1.1rem}
+  .carte .meta{font-size:.78rem;color:#555;margin:0 0 8px}
+  .carte p{margin:6px 0;font-size:.9rem}
+  .carte a{color:var(--lien);font-size:.85rem}
+  .avis{background:#fff;padding:10px 12px;margin-top:8px;font-size:.88rem}
+
+  /* ---------- Agenda (accueil) ---------- */
+  .agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-top:18px}
+  .agenda article img,.agenda article .img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#000;display:block}
+  .agenda h3{font-size:.95rem;margin:10px 0 6px}
+  .agenda .date{font-size:.7rem;font-weight:bold;margin:0}
+  .agenda p{font-size:.78rem;margin:4px 0}
+  .note{font-size:.85rem;border-top:1px dashed #ccc;margin-top:30px;padding-top:14px}
+  .note a{color:var(--lien)}
+
+  /* ---------- Planètes ---------- */
+  .schema{background:#0d1f3c;display:flex;align-items:flex-end;justify-content:space-around;padding:12px 8px 8px;gap:6px;overflow-x:auto}
+  .planete{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:.7rem}
+  .planete span.disque{display:block;border-radius:50%;margin-bottom:4px}
+  .rocheuse{background:#e8873a}
+  .gazeuse{background:#a0b4e4}
+  .glaces{background:#eef1f8}
+  .legende{font-size:.72rem;color:#444}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;margin:14px 0}
+  thead th{background:var(--nuit);color:#fff;text-align:left;padding:8px 10px}
+  tbody td{padding:10px}
+  tbody tr:nth-child(even){background:#eef1f8}
+  details{border:1px solid var(--nuit);margin-top:24px}
+  summary{font-family:Georgia,serif;font-weight:bold;color:var(--nuit);padding:16px 10px;cursor:pointer}
+  details p{margin:0;padding:10px;border-top:1px solid var(--nuit);font-size:.85rem}
+
+  /* ---------- Trous noirs ---------- */
+  .ligne{display:flex;gap:24px;align-items:center;padding:20px 0;border-bottom:1px dashed #ccc}
+  .ligne.inverse{flex-direction:row-reverse}
+  .ligne img,.ligne .img{width:260px;max-width:40%;aspect-ratio:16/10;object-fit:cover;background:#000;flex-shrink:0}
+  .ligne h3{margin:0 0 8px;font-size:1rem}
+  .ligne p{font-size:.85rem;margin:6px 0}
+  .legende-img{font-size:.75rem;font-weight:bold}
+  @media (max-width:600px){.ligne,.ligne.inverse{flex-direction:column}.ligne img,.ligne .img{max-width:100%;width:100%}}
+
+  /* ---------- Onglets Ressources ---------- */
+  .onglets{display:flex;gap:6px;margin:14px 0}
+  .onglets button{border:0;background:var(--fond-carte);color:var(--nuit);font-weight:bold;font-size:.8rem;padding:9px 14px;cursor:pointer}
+  .onglets button.actif{background:var(--nuit);color:#fff}
+  .panneau{display:none}
+  .panneau.visible{display:block}
+
+  footer{text-align:center;font-size:.8rem;color:#666;padding:20px}
+</style>
+</head>
+<body>
+
+<nav>
+<a class="logo" href="#accueil"><img src="images/logo-planete.png" alt="Logo" height="38" style="margin: -9px"> Les carnets du Cosmos</a>
+  <ul>
+    <li><a class="lien" href="#accueil">Accueil</a></li>
+    <li><a class="lien" href="#planetes">Planètes</a></li>
+    <li><a class="lien" href="#trous-noirs">Trous noirs</a></li>
+    <li><a class="lien" href="#ressources">Ressources</a></li>
+    <li><a class="lien" href="#chercheurs">Chercheurs</a></li>
+  </ul>
+</nav>
+
+<!-- ======================= ACCUEIL ======================= -->
+<section class="page" id="accueil">
+  <header class="hero">
+    <h1>Les carnets du Cosmos</h1>
+    <p>Planètes et trous noirs, expliqués simplement</p>
+  </header>
+  <main>
+    <h2>Voyage au cœur du système solaire et au-delà</h2>
+    <p>Bienvenue dans nos carnets : les huit planètes autour du Soleil, les trous noirs qui piègent même la lumière, et tout ce qu'il faut pour aller plus loin, des livres aux conférences.</p>
+
+    <h3>Agenda des conférences à venir</h3>
+    <p>Rendez-vous pour rencontrer des astronomes, en France.</p>
+
+    <div class="agenda">
+      <article>
+        <img src="images/bepicolombo.jpg" alt="La sonde BepiColombo près de Mercure">
+        <h3>Mercure et BepiColombo</h3>
+        <p class="date">10/02/2027</p>
+        <p>19 h à 20 h 30 · Conservatoire national des arts et métiers, Paris</p>
+        <p>Par Lina Hadid (Laboratoire de physique des plasmas). Réservation obligatoire, retransmission en direct.</p>
+      </article>
+      <article>
+        <img src="images/astres-cles.jpg" alt="Le système solaire vu de l'espace">
+        <h3>Quelques astres clés pour nos connaissances en astronomie</h3>
+        <p class="date">18/03/2027</p>
+        <p>19 h à 20 h · Société astronomique de France</p>
+        <p>Conférence de la SAF. Lieu et inscription sur le site de la SAF.</p>
+      </article>
+      <article>
+        <img src="images/prix-janssen.png" alt="Médaille du prix Jules Janssen">
+        <h3>Remise du prix Jules Janssen</h3>
+        <p class="date">14/04/2027</p>
+        <p>19 h à 20 h 30 · Société astronomique de France</p>
+        <p>Cérémonie annuelle de la SAF.</p>
+      </article>
+      <article>
+        <img src="images/astrociel.jpg" alt="Télescope sous un ciel étoilé">
+        <h3>Rencontres AstroCiel (jusqu'au 14 juillet)</h3>
+        <p class="date">06/07/2027</p>
+        <p>Organisées par la SAF. Un grand rendez-vous de l'astronomie amateur. Inscription à partir de mi-mai 2027.</p>
+      </article>
+    </div>
+
+    <p class="note">Cet agenda a été vérifié en décembre 2026. Les dates peuvent changer : consultez l'<a href="https://saf-astronomie.fr" target="_blank" rel="noopener">agenda officiel de la SAF</a>.</p>
+  </main>
+</section>
+
+<!-- ======================= PLANÈTES ======================= -->
+<section class="page" id="planetes">
+  <header class="hero"><h1>Planètes</h1></header>
+  <main>
+    <h2>Les planètes du système solaire</h2>
+    <p>Le système solaire compte huit planètes. Les quatre plus proches du Soleil sont rocheuses ; les quatre autres sont beaucoup plus grosses et formées surtout de gaz ou de glaces.</p>
+
+    <div class="schema" role="img" aria-label="Tailles comparées des huit planètes">
+      <div class="planete"><span class="disque rocheuse" style="width: 18px;height:18px"></span>Mercure</div>
+      <div class="planete"><span class="disque rocheuse" style="width:26px;height:26px"></span>Vénus</div>
+      <div class="planete"><span class="disque rocheuse" style="width:27px;height:27px"></span>Terre</div>
+      <div class="planete"><span class="disque rocheuse" style="width:20px;height:20px"></span>Mars</div>
+      <div class="planete"><span class="disque gazeuse" style="width:90px;height:90px"></span>Jupiter</div>
+      <div class="planete"><span class="disque gazeuse" style="width:80px;height:80px"></span>Saturne</div>
+      <div class="planete"><span class="disque glaces" style="width:54px;height:54px"></span>Uranus</div>
+      <div class="planete"><span class="disque glaces" style="width:52px;height:52px"></span>Neptune</div>
+    </div>
+    <p class="legende">Tailles comparées (échelle réduite). Orange : rocheuses · Bleu clair : géantes gazeuses · Blanc : géantes de glaces.</p>
+
+    <h3>Vue d'ensemble</h3>
+    <table>
+      <thead><tr><th>Planète</th><th>Type</th><th>Diamètre (km)</th><th>Distance au Soleil (UA)</th></tr></thead>
+      <tbody>
+        <tr><td>Mercure</td><td>Rocheuse</td><td>4 879</td><td>0,39</td></tr>
+        <tr><td>Vénus</td><td>Rocheuse</td><td>12 104</td><td>0,72</td></tr>
+        <tr><td>Terre</td><td>Rocheuse</td><td>12 742</td><td>1</td></tr>
+        <tr><td>Mars</td><td>Rocheuse</td><td>6 779</td><td>1,52</td></tr>
+        <tr><td>Jupiter</td><td>Géante gazeuse</td><td>139 820</td><td>5,2</td></tr>
+        <tr><td>Saturne</td><td>Géante gazeuse</td><td>116 460</td><td>9,58</td></tr>
+        <tr><td>Uranus</td><td>Géante de glaces</td><td>50 724</td><td>19,2</td></tr>
+        <tr><td>Neptune</td><td>Géante de glaces</td><td>49 244</td><td>30,1</td></tr>
+      </tbody>
+    </table>
+    <p class="legende">1 UA (unité astronomique) = distance Terre-Soleil, environ 150 millions de km.</p>
+
+    <details open>
+      <summary>À retenir</summary>
+      <p>Jupiter pourrait contenir plus de mille Terres. Vénus est la plus chaude à cause de son épaisse atmosphère de gaz carbonique.</p>
+    </details>
+  </main>
+</section>
+
+<!-- ======================= TROUS NOIRS ======================= -->
+<section class="page" id="trous-noirs">
+  <header class="hero"><h1>Trous noirs</h1></header>
+  <main>
+    <h2>Les trous noirs</h2>
+    <p>Un trou noir est une région de l'espace où la gravité est si forte que rien ne peut en sortir, pas même la lumière. La frontière à ne pas franchir s'appelle l'horizon des événements.</p>
+
+    <div class="ligne">
+      <img src="images/trou-noir-disque.jpg" alt="Trou noir entouré d'un disque de matière">
+      <div>
+        <h3>Trois familles</h3>
+        <p>Les trous noirs stellaires naissent de la mort d'étoiles très massives. Les supermassifs, au centre des galaxies, pèsent des millions ou des milliards de Soleils. Les trous noirs primordiaux ne sont qu'une hypothèse : on n'en a jamais détecté.</p>
+      </div>
+    </div>
+
+    <div class="ligne inverse">
+      <img src="images/m87.jpg" alt="Image de M87*, premier trou noir photographié">
+      <div>
+        <h3>Les deux seules images</h3>
+        <p>M87*, au centre de la galaxie M87, a été photographié en 2019. Sagittarius A*, au centre de notre Voie lactée et d'environ 4 millions de masses solaires, l'a été en 2022.</p>
+        <p class="legende-img">Image de M87*</p>
+      </div>
+    </div>
+
+    <div class="ligne">
+      <img src="images/gaia-bh3.jpg" alt="Orbite de l'étoile compagnon de Gaia BH3">
+      <div>
+        <p>Gaia BH3 est un trou noir stellaire géant de 33 masses solaires, découvert en avril 2024 à 2 000 années-lumière de la Terre grâce au satellite européen Gaia. Repéré grâce aux oscillations de son étoile compagnon, il a longtemps détenu le record de masse dans la Voie lactée et confirme que des étoiles pauvres en métaux peuvent former des trous noirs massifs.</p>
+        <p class="legende-img">Image Gaia BH3</p>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ======================= RESSOURCES ======================= -->
+<section class="page" id="ressources">
+  <header class="hero"><h1>Ressources</h1></header>
+  <main>
+    <h2>Sources pour aller plus loin</h2>
+    <p>Livres, vidéos et sites : choisissez une catégorie.</p>
+
+    <div class="onglets" role="tablist">
+      <button class="actif" data-panneau="livres">Livres</button>
+      <button data-panneau="videos">Vidéos</button>
+      <button data-panneau="sites">Sites</button>
+    </div>
+
+    <!-- Livres -->
+    <div class="panneau visible" id="livres">
+      <p>Du plus simple (★) au plus exigeant (★★★). Les avis sont ceux du site.</p>
+      <div class="grille">
+        <div class="carte">
+          <h3>Astrophysique pour les gens pressés</h3>
+          <p class="meta">Neil deGrasse Tyson · ★☆☆</p>
+          <div class="avis">Notre avis : court, drôle et clair, une bonne porte d'entrée, sans formule.</div>
+        </div>
+        <div class="carte">
+          <h3>Sept brèves leçons de physique</h3>
+          <p class="meta">Carlo Rovelli · ★☆☆</p>
+          <div class="avis">Notre avis : un petit livre qu'on lit en une soirée. Il donne envie d'aller plus loin.</div>
+        </div>
+        <div class="carte">
+          <h3>Patience dans l'azur</h3>
+          <p class="meta">Hubert Reeves · ★☆☆</p>
+          <div class="avis">Notre avis : écrit avec poésie, il raconte l'histoire de l'Univers, des étoiles à la vie.</div>
+        </div>
+        <div class="carte">
+          <h3>Les grandes lois de l'Univers</h3>
+          <p class="meta">Alessandro Roussel (ScienceClic) · ★★☆</p>
+          <div class="avis">Notre avis : un livre illustré sur la relativité, les trous noirs et les ondes gravitationnelles. Idéal si vous aimez la chaîne.</div>
+        </div>
+        <div class="carte">
+          <h3>Une brève histoire du temps</h3>
+          <p class="meta">Stephen Hawking · ★★★</p>
+          <div class="avis">Notre avis : un classique sur les trous noirs et le Big Bang. Certains passages sont exigeants, mais l'auteur reste pédagogue.</div>
+        </div>
+        <div class="carte">
+          <h3>Le destin de l'Univers</h3>
+          <p class="meta">Jean-Pierre Luminet · ★★★</p>
+          <div class="avis">Notre avis : plus dense, pour approfondir les trous noirs et l'énergie sombre avec un grand spécialiste français.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vidéos -->
+    <div class="panneau" id="videos">
+      <p>Chaque lien ouvre une recherche YouTube, pour trouver les vidéos les plus récentes.</p>
+      <div class="grille">
+        <div class="carte">
+          <h3>Science étonnante</h3>
+          <p>David Louapre, docteur en physique théorique. Une vidéo par mois, niveau lycée.</p>
+          <a href="https://www.youtube.com/results?search_query=Science+étonnante" target="_blank" rel="noopener">Chercher sur YouTube</a>
+        </div>
+        <div class="carte">
+          <h3>ScienceClic</h3>
+          <p>Alessandro Roussel explique les théories complexes avec des images animées.</p>
+          <a href="https://www.youtube.com/results?search_query=ScienceClic" target="_blank" rel="noopener">Chercher sur YouTube</a>
+        </div>
+        <div class="carte">
+          <h3>NASA</h3>
+          <p>Les vidéos de l'agence spatiale américaine, souvent sous-titrées.</p>
+          <a href="https://www.youtube.com/results?search_query=NASA" target="_blank" rel="noopener">Chercher sur YouTube</a>
+        </div>
+        <div class="carte">
+          <h3>Société astronomique de France</h3>
+          <p>Plus de 60 conférences de chercheurs, à revoir gratuitement.</p>
+          <a href="https://www.youtube.com/results?search_query=Société+astronomique+de+France" target="_blank" rel="noopener">Chercher sur YouTube</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sites -->
+    <div class="panneau" id="sites">
+      <p>Des sites de référence gratuits pour vérifier nos informations.</p>
+      <div class="grille">
+        <div class="carte">
+          <h3>CNES : les trous noirs</h3>
+          <p>Un dossier clair en français sur les types de trous noirs et leurs images.</p>
+          <a href="https://cnes.fr" target="_blank" rel="noopener">Visiter le site</a>
+        </div>
+        <div class="carte">
+          <h3>NASA : système solaire</h3>
+          <p>Fiches détaillées sur chaque planète, en anglais.</p>
+          <a href="https://science.nasa.gov/solar-system/" target="_blank" rel="noopener">Visiter le site</a>
+        </div>
+        <div class="carte">
+          <h3>ESA</h3>
+          <p>L'Agence spatiale européenne : missions et actualités.</p>
+          <a href="https://www.esa.int" target="_blank" rel="noopener">Visiter le site</a>
+        </div>
+        <div class="carte">
+          <h3>Event Horizon Telescope</h3>
+          <p>Le site de l'équipe qui a photographié les trous noirs.</p>
+          <a href="https://eventhorizontelescope.org" target="_blank" rel="noopener">Visiter le site</a>
+        </div>
+        <div class="carte">
+          <h3>Société astronomique de France</h3>
+          <p>Conférences, agenda et revue pour les passionnés.</p>
+          <a href="https://saf-astronomie.fr" target="_blank" rel="noopener">Visiter le site</a>
+        </div>
+        <div class="carte">
+          <h3>Festival d'astronomie de Provence</h3>
+          <p>Conférences et visites organisées par le LAM à Marseille.</p>
+          <a href="https://www.lam.fr" target="_blank" rel="noopener">Visiter le site</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ======================= CHERCHEURS ======================= -->
+<section class="page" id="chercheurs">
+  <header class="hero"><h1>Chercheurs</h1></header>
+  <main>
+    <h2>Les chercheurs et leurs grandes idées</h2>
+    <p>Derrière chaque découverte, il y a des scientifiques. Voici ceux qui ont changé notre regard sur les planètes et les trous noirs.</p>
+    <div class="grille">
+      <div class="carte">
+        <h3>Roger Penrose</h3>
+        <p class="meta">1965 · Nobel de physique 2020</p>
+        <p>Il démontre que la relativité générale prévoit la formation de trous noirs : ce n'est pas une curiosité mathématique, mais une conséquence solide de la théorie.</p>
+      </div>
+      <div class="carte">
+        <h3>Stephen Hawking</h3>
+        <p class="meta">1974</p>
+        <p>Il montre qu'un trou noir émet un très faible rayonnement et peut donc s'évaporer très lentement. Ce rayonnement n'a jamais été observé directement.</p>
+      </div>
+      <div class="carte">
+        <h3>Jean-Pierre Luminet</h3>
+        <p class="meta">1979</p>
+        <p>Astrophysicien français, il réalise la première simulation numérique de l'image d'un trou noir entouré d'un disque de matière.</p>
+      </div>
+      <div class="carte">
+        <h3>Reinhard Genzel et Andrea Ghez</h3>
+        <p class="meta">Nobel de physique 2020</p>
+        <p>En suivant pendant des années les étoiles proches du centre de la Voie lactée, leurs équipes prouvent l'existence d'un objet compact supermassif : Sagittarius A*.</p>
+      </div>
+      <div class="carte">
+        <h3>Event Horizon Telescope</h3>
+        <p class="meta">2019 et 2022</p>
+        <p>Un réseau de radiotélescopes répartis sur la Terre publie la première image d'un trou noir (M87*) puis celle de Sagittarius A*.</p>
+      </div>
+      <div class="carte">
+        <h3>Michel Mayor et Didier Queloz</h3>
+        <p class="meta">1995 · Nobel de physique 2019</p>
+        <p>Ils découvrent 51 Pegasi b, la première planète en orbite autour d'une étoile semblable au Soleil, et ouvrent l'étude des exoplanètes.</p>
+      </div>
+    </div>
+  </main>
+</section>
+
+<footer>© Les carnets du Cosmos</footer>
+
+<script>
+  // ----- Navigation entre les pages (via l'adresse #page) -----
+  const pages = document.querySelectorAll('.page');
+  const liens = document.querySelectorAll('nav a.lien');
+
+  function afficherPage() {
+    const id = location.hash.slice(1) || 'accueil';
+    let trouvee = false;
+    pages.forEach(p => {
+      const actif = p.id === id;
+      p.classList.toggle('visible', actif);
+      if (actif) trouvee = true;
+    });
+    if (!trouvee) document.getElementById('accueil').classList.add('visible');
+    liens.forEach(l => l.classList.toggle('actif', l.getAttribute('href') === '#' + id));
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', afficherPage);
+  afficherPage();
+
+  // ----- Onglets Livres / Vidéos / Sites -----
+  const boutons = document.querySelectorAll('.onglets button');
+  boutons.forEach(b => {
+    b.addEventListener('click', () => {
+      boutons.forEach(x => x.classList.toggle('actif', x === b));
+      document.querySelectorAll('.panneau').forEach(p =>
+        p.classList.toggle('visible', p.id === b.dataset.panneau));
+    });
+  });
+</script>
+</body>
+</html>
